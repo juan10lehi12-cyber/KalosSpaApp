@@ -1,0 +1,338 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package vista;
+
+import libreria.Sesion;
+import java.awt.Font;
+import java.io.File;
+import java.util.List;
+import java.util.Scanner;
+import javax.swing.*;
+import libreria.ArchivoUtil;
+import libreria.Constantes;
+
+public class JAppInicio_Sesion extends javax.swing.JFrame {
+
+String Directorio_Usuario = Constantes.RUTA_USUARIOS;
+    String Directorio_Empleado = Constantes.RUTA_PERSONAL;
+    String[][] UsuariosEmp;
+    String[][] Empleados;
+    int Intentos = 3;
+    Timer timer = null;
+    int Start = 0;
+    String CodEmp, Apellidos_Emp, Nombres_Emp;
+    
+    public JAppInicio_Sesion() {
+        
+        initComponents();
+        setTitle("Inicio de Sesión - Sistema de KALOSPAWSAUNA");
+        setLocationRelativeTo(null);
+        
+        Leer_Empleados(); 
+    }
+void Limpiar() {
+        TxtUsuario.setText("");
+        PassContraseña.setText("");
+    }
+
+void Leer_Usuarios() {
+        // ... (tu código) ...
+    }
+
+void Leer_Empleados() {
+        List<String[]> lista = ArchivoUtil.leerArchivo(Constantes.RUTA_PERSONAL);
+        Empleados = new String[lista.size()][];
+        for (int i = 0; i < lista.size(); i++) {
+            Empleados[i] = lista.get(i);
+        }
+    }
+
+void Validar_Usuario(String CodUsuario, String Password) {
+       String[] usuarioEncontrado = null;
+        for (String[] emp : Empleados) {
+            // emp[3] es la columna del nombre de usuario (ej: "jvargas")
+            if (emp.length >= 6 && emp[3].equals(CodUsuario)) {
+                usuarioEncontrado = emp; // ¡Lo encontramos!
+                break; // Salimos del bucle
+            }
+        }
+
+        // 2. Ahora, tomamos decisiones basadas en si lo encontramos
+        if (usuarioEncontrado == null) {
+            // CASO 1: El usuario NO existe
+            Intentos--; // Restamos un intento
+            JOptionPane.showMessageDialog(null,
+                    "El usuario '" + CodUsuario + "' no existe. Intentos restantes: " + Intentos);
+            Limpiar(); // Limpiamos ambos campos
+
+        } else {
+            // CASO 2: El usuario SÍ existe, ahora validamos la contraseña
+            // usuarioEncontrado[4] es la columna de la contraseña
+            if (usuarioEncontrado[4].equals(Password)) {
+                
+                // ¡ÉXITO! El usuario y la contraseña son correctos
+                CodEmp = usuarioEncontrado[0];
+                Apellidos_Emp = usuarioEncontrado[1];
+                Nombres_Emp = usuarioEncontrado[2];
+                String username = usuarioEncontrado[3]; // El USERNAME
+                String rol = usuarioEncontrado[5];      // El ROL
+                
+                // --- ¡CORRECCIÓN AQUÍ! ---
+                // Guardamos los 3 datos en la sesión
+                Sesion.iniciarSesion(username, rol, Nombres_Emp + " " + Apellidos_Emp);
+                // --- FIN DE LA CORRECCIÓN ---
+                
+                Cronometro(); // Inicia la carga y abre el menú principal
+
+            } else {
+                // CASO 3: El usuario existe, pero la contraseña es INCORRECTA
+                Intentos--; // Restamos un intento
+                JOptionPane.showMessageDialog(null,
+                                "Contraseña incorrecta. Intentos restantes: " + Intentos);
+                
+                // Solo limpiamos la contraseña, dejamos el usuario escrito
+                PassContraseña.setText("");
+                PassContraseña.requestFocus(); // Pone el cursor en la contraseña
+            }
+        }
+
+        // 3. Verificamos si se acabaron los intentos
+        if (Intentos == 0) {
+            JOptionPane.showMessageDialog(null, "Acceso denegado. Ha superado el número de intentos.");
+            System.exit(0); // Cierra la aplicación
+        }
+    }
+
+void Cronometro() {
+        if (timer == null && Start == 0) {
+            timer = new Timer(5, e -> {
+                Start++;
+                // --- ASEGÚRATE que estos nombres coincidan con el diseñador ---
+                if (Start <= 100) {
+                    Label7.setText("Cargando " + Start + "%");
+                    JProgressBar.setValue(Start);
+                }
+                if (Start == 100) {
+                    timer.stop();
+                    JOptionPane.showMessageDialog(null, "Bienvenido al Sistema. Usuario: " + Apellidos_Emp + ", " + Nombres_Emp, getTitle(), JOptionPane.INFORMATION_MESSAGE);
+                    dispose();
+                    new JAppMenu_Principal().setVisible(true);
+                }
+            });
+            timer.start();
+        }
+    }
+
+
+
+    
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        BtnAcceso = new javax.swing.JButton();
+        BtnCancelar = new javax.swing.JButton();
+        TxtUsuario = new javax.swing.JTextField();
+        LblUsuario = new javax.swing.JLabel();
+        LblContraseña = new javax.swing.JLabel();
+        LblTitulo = new javax.swing.JLabel();
+        Label7 = new javax.swing.JLabel();
+        PassContraseña = new javax.swing.JPasswordField();
+        JProgressBar = new javax.swing.JProgressBar();
+        jPanel2 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jPanel1.setBackground(new java.awt.Color(255, 255, 255));
+        jPanel1.setForeground(new java.awt.Color(51, 51, 255));
+
+        BtnAcceso.setBackground(new java.awt.Color(204, 204, 204));
+        BtnAcceso.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        BtnAcceso.setText("ACCEDER");
+        BtnAcceso.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnAccesoActionPerformed(evt);
+            }
+        });
+
+        BtnCancelar.setBackground(new java.awt.Color(204, 204, 204));
+        BtnCancelar.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        BtnCancelar.setText("CANCELAR");
+        BtnCancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BtnCancelarActionPerformed(evt);
+            }
+        });
+
+        LblUsuario.setBackground(new java.awt.Color(204, 204, 204));
+        LblUsuario.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        LblUsuario.setText("USUARIO");
+
+        LblContraseña.setBackground(new java.awt.Color(204, 204, 204));
+        LblContraseña.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        LblContraseña.setText("CONTRASEÑA");
+
+        LblTitulo.setBackground(new java.awt.Color(204, 204, 204));
+        LblTitulo.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        LblTitulo.setText("ACEESO AL SISTEMA");
+
+        Label7.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(87, 87, 87)
+                        .addComponent(BtnAcceso)
+                        .addGap(36, 36, 36)
+                        .addComponent(BtnCancelar))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(123, 123, 123)
+                        .addComponent(LblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, 234, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(65, 65, 65)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(LblContraseña)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                .addComponent(LblUsuario)
+                                .addGap(21, 21, 21)))
+                        .addGap(39, 39, 39)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(PassContraseña)
+                            .addComponent(TxtUsuario)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(115, 115, 115)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(JProgressBar, javax.swing.GroupLayout.DEFAULT_SIZE, 177, Short.MAX_VALUE)
+                            .addComponent(Label7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                .addGap(11, 11, 11))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(LblTitulo)
+                .addGap(68, 68, 68)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(TxtUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(LblUsuario))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(LblContraseña)
+                    .addComponent(PassContraseña, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(59, 59, 59)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(BtnAcceso)
+                    .addComponent(BtnCancelar))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 38, Short.MAX_VALUE)
+                .addComponent(JProgressBar, javax.swing.GroupLayout.PREFERRED_SIZE, 19, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(Label7, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(63, 63, 63))
+        );
+
+        getContentPane().add(jPanel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(280, 30, -1, -1));
+
+        jPanel2.setBackground(new java.awt.Color(153, 153, 153));
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 450, Short.MAX_VALUE)
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 450, Short.MAX_VALUE)
+        );
+
+        getContentPane().add(jPanel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 450, 450));
+
+        jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/IMG/login.jpg"))); // NOI18N
+        getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 0, -1, -1));
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+      this.Limpiar();
+    }//GEN-LAST:event_formWindowOpened
+
+    private void BtnAccesoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnAccesoActionPerformed
+        Validar_Usuario(TxtUsuario.getText(), new String(PassContraseña.getPassword()));
+    }//GEN-LAST:event_BtnAccesoActionPerformed
+
+    private void BtnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnCancelarActionPerformed
+          System.exit(0);
+    }//GEN-LAST:event_BtnCancelarActionPerformed
+
+    
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(JAppInicio_Sesion.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(JAppInicio_Sesion.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(JAppInicio_Sesion.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(JAppInicio_Sesion.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new JAppInicio_Sesion().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtnAcceso;
+    private javax.swing.JButton BtnCancelar;
+    private javax.swing.JProgressBar JProgressBar;
+    private javax.swing.JLabel Label7;
+    private javax.swing.JLabel LblContraseña;
+    private javax.swing.JLabel LblTitulo;
+    private javax.swing.JLabel LblUsuario;
+    private javax.swing.JPasswordField PassContraseña;
+    private javax.swing.JTextField TxtUsuario;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    // End of variables declaration//GEN-END:variables
+}
